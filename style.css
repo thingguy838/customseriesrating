@@ -1,0 +1,365 @@
+* {
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #0f0f0f;
+  color: #e5e7eb;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* =========================
+   START SCREEN
+========================= */
+#start-screen {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at top, #1a1a1a, #050505);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  z-index: 9999;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+#start-screen.hidden {
+  opacity: 0;
+  transform: scale(1.02);
+  pointer-events: none;
+}
+
+#start-screen h1 {
+  font-size: 32px;
+  margin: 0;
+}
+
+#start-screen p {
+  color: #9ca3af;
+  text-align: center;
+  max-width: 400px;
+}
+
+#start-screen ul {
+  list-style: disc inside;
+  color: #9ca3af;
+  margin: 10px 0 20px 0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: left;
+  max-width: 400px;
+}
+
+#startBtn {
+  padding: 16px 32px; /* bigger button */
+  font-size: 18px;    /* larger text */
+  font-weight: 700;
+  border-radius: 14px;
+  border: none;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+#startBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(37,99,235,.4);
+}
+
+/* =========================
+   APP LAYOUT
+========================= */
+#app-root {
+  display: none;
+  height: 100vh;
+}
+
+.app {
+  display: flex;
+  height: 100%;
+}
+
+/* PANELS */
+.panel {
+  padding: 20px;
+}
+
+.left-panel,
+.right-panel {
+  width: 20%;
+  background: #141414;
+  position: relative;
+  font-size: 16px; /* bigger main text */
+}
+
+.left-panel h2,
+.right-panel h2 {
+  font-size: 18px; /* slightly bigger headings */
+}
+
+.left-panel label,
+.right-panel label {
+  font-size: 16px; /* larger label text */
+}
+
+.left-panel input,
+.right-panel input {
+  font-size: 16px; /* larger input text */
+  padding: 12px;   /* slightly more padding */
+}
+
+.left-panel button,
+.right-panel button {
+  font-size: 16px; /* larger button text */
+  padding: 14px;   /* bigger buttons */
+}
+
+.center-panel {
+  width: 60%;
+  display: flex;
+  flex-direction: column;
+  background: #0b0b0b;
+  position: relative; /* for legend positioning */
+}
+
+/* UI */
+h2 {
+  margin-top: 0;
+  font-size: 16px;
+  color: #fff;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  margin-bottom: 14px;
+  color: #9ca3af;
+}
+
+input {
+  margin-top: 6px;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  background: #1f1f1f;
+  color: #fff;
+}
+
+button {
+  padding: 12px;
+  border-radius: 12px;
+  border: none;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#saveImage {
+  padding: 12px 24px;
+  border-radius: 12px;
+  border: none;
+  background: #FF8DCC;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+#saveImage:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px #e074b0;
+}
+
+#updateGrid {
+  padding: 12px 24px;
+  border-radius: 12px;
+  border: none;
+  background: #2563EB;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+#updateGrid:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px #1f53c4;
+}
+
+#clearData {
+  padding: 12px 24px;
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  border-radius: 12px;
+  border: none;
+  background: #DC0202;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+#clearData:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px #b90303;
+}
+
+/* =========================
+   LEGEND
+========================= */
+.legend-box {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  position: sticky;
+  top: 0;
+  background: #0b0b0b;
+  padding: 8px 0;
+  z-index: 5;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE 10+ */
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.legend-item span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+/* =========================
+   CHART
+========================= */
+.chart-box {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+
+  /* Hide scrollbars */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE 10+ */
+}
+
+.chart-box::-webkit-scrollbar {
+  display: none;
+}
+
+svg text {
+  pointer-events: none;
+}
+
+.rating-text-light {
+  fill: #ffffff;
+  font-weight: 700;
+  font-size: 22px;
+}
+
+.rating-text-dark {
+  fill: #2A2A2A;
+  font-weight: 700;
+  font-size: 22px;
+}
+
+.rating-unrated {
+  fill: #2A2A2A;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.label-text {
+  fill: #ffffff;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* TOOLTIP */
+.tooltip {
+  position: absolute;
+  background: #111;
+  color: #fff;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.chart-title {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+#chartHeader {
+  margin-left: 0px; /* align with episode labels */
+  font-weight: 900;
+  font-size: 32px;
+  color: #ffffff;
+  margin-bottom: 8px;
+}
+#modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+
+#modal.active {
+  display: flex;
+}
+
+#modalOverlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+}
+
+#modalContent {
+  position: relative;
+  z-index: 1;
+  background: #1f1f1f;
+  padding: 24px;
+  border-radius: 14px;
+  width: 90%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  text-align: center;
+}
+
+#modalInput {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #ffffff80; /* subtle white outline */
+  background-color: #2b2b2b;
+  color: #fff;
+  font-size: 16px;
+  outline: none;
+}
+
+#modalInput:focus {
+  border-color: #fff; /* stronger white outline when focused */
+}
+
+#modalButtons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+

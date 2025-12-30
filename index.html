@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Series Ratings Grid</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+
+<div id="start-screen">
+  <h1>Custom Series Ratings Grid</h1>
+  <p>Track, rate, and visualize every episode of your favorite series in a colorful grid.</p>
+  <ul>
+    <li>Quickly see which episodes shine or flop</li>
+    <li>Supports multiple seasons and custom episode counts</li>
+    <li>Color-coded heatmap for easy visualization</li>
+    <li>Save your ratings automatically and continue later</li>
+  </ul>
+  <button id="startBtn">Begin Rating</button>
+</div>
+
+<div id="app-root">
+  <div class="app">
+
+    <div class="panel left-panel">
+      <h2>Show Settings</h2>
+      <label>
+        Show name
+        <input id="showName" type="text" placeholder="Enter show name">
+      </label>
+      <button id="saveImage">Save as Image</button>
+    </div>
+
+    <div class="panel center-panel">
+      <div id="chartHeader">
+        <span id="chartTitle">My Custom Show Rating</span>
+      </div>
+
+      <div class="chart-box" id="chartContainer">
+        <div class="legend-box">
+          <div class="legend-item"><span style="background:#1DA1F2"></span>Absolute Cinema</div>
+          <div class="legend-item"><span style="background:#186A3B"></span>Awesome</div>
+          <div class="legend-item"><span style="background:#28B463"></span>Great</div>
+          <div class="legend-item"><span style="background:#F4D03F"></span>Good</div>
+          <div class="legend-item"><span style="background:#F39C12"></span>Regular</div>
+          <div class="legend-item"><span style="background:#E74C3C"></span>Bad</div>
+          <div class="legend-item"><span style="background:#633974"></span>Garbage</div>
+        </div>
+        <svg id="ratings-grid"></svg>
+      </div>
+    </div>
+
+    <div class="panel right-panel">
+      <h2>Grid Setup</h2>
+
+      <label>
+        Seasons
+        <input id="numSeasons" type="number" min="1">
+      </label>
+
+      <label>
+        Episodes per season
+        <input id="numEpisodes" type="number" min="1">
+      </label>
+
+      <button id="updateGrid">Update Grid</button>
+      <button id="clearData">Clear Data</button>
+    </div>
+
+    <!-- MODAL -->
+    <div id="modal">
+      <div id="modalOverlay"></div>
+      <div id="modalContent">
+        <p id="modalText"></p>
+        <input id="modalInput" type="text" />
+        <div id="modalButtons">
+          <button id="modalOk">OK</button>
+          <button id="modalCancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
