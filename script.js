@@ -81,56 +81,54 @@ function render() {
     .data(d3.range(1, seasons + 1));
 
   seasonLabels.join(
-  enter => {
-    const g = enter.append("g")
-      .attr("class", "season-label-group")
-      .attr("transform", d => `translate(${(d - 1) * (cellWidth + cellGap) + 40}, 20)`)
-      .style("cursor", "pointer")
-      .on("click", async (e, seasonNumber) => {
-        // OPEN MODAL
-        const value = await openModal(`How many episodes for Season ${seasonNumber}?`);
-        if (value === null) return; // user cancelled
+    enter => {
+      const g = enter.append("g")
+        .attr("class", "season-label-group")
+        .attr("transform", d => `translate(${(d - 1) * (cellWidth + cellGap) + 40}, 20)`)
+        .style("cursor", "pointer")
+        .on("click", async (e, seasonNumber) => {
+          const value = await openModal(`How many episodes for Season ${seasonNumber}?`);
+          if (value === null) return;
 
-        const n = parseInt(value);
-        if (isNaN(n) || n < 1) {
-          alert("Invalid number of episodes! Must be 1 or more.");
-          return;
-        }
-
-        const existingEpisodes = data.filter(d => d.season === seasonNumber);
-        if (n > existingEpisodes.length) {
-          for (let e = existingEpisodes.length + 1; e <= n; e++) {
-            data.push({ season: seasonNumber, episode: e, rating: null });
+          const n = parseInt(value);
+          if (isNaN(n) || n < 1) {
+            alert("Invalid number of episodes! Must be 1 or more.");
+            return;
           }
-        } else if (n < existingEpisodes.length) {
-          data = data.filter(d => !(d.season === seasonNumber && d.episode > n));
-        }
 
-        saveData();
-        render();
-      });
+          const existingEpisodes = data.filter(d => d.season === seasonNumber);
+          if (n > existingEpisodes.length) {
+            for (let e = existingEpisodes.length + 1; e <= n; e++) {
+              data.push({ season: seasonNumber, episode: e, rating: null });
+            }
+          } else if (n < existingEpisodes.length) {
+            data = data.filter(d => !(d.season === seasonNumber && d.episode > n));
+          }
 
-    g.append("rect") // hitbox
-      .attr("width", cellWidth)
-      .attr("height", cellHeight / 2)
-      .attr("fill", "transparent");
+          saveData();
+          render();
+        });
 
-    g.append("text")
-      .attr("x", cellWidth / 2)
-      .attr("y", cellHeight / 4)
-      .attr("text-anchor", "middle")
-      .attr("dominant-baseline", "central")
-      .attr("class", "label-text")
-      .style("font-size", "22px")
-      .text(d => `S${d}`);
-  },
-  update => {
-    update.attr("transform", d => `translate(${(d - 1) * (cellWidth + cellGap) + 40}, 20)`);
-    update.select("text").text(d => `S${d}`).style("font-size", "22px");
-  },
-  exit => exit.remove()
-);
+      g.append("rect")
+        .attr("width", cellWidth)
+        .attr("height", cellHeight / 2)
+        .attr("fill", "transparent");
 
+      g.append("text")
+        .attr("x", cellWidth / 2)
+        .attr("y", cellHeight / 4)
+        .attr("text-anchor", "middle")
+        .attr("dominant-baseline", "central")
+        .attr("class", "label-text")
+        .style("font-size", "22px")
+        .text(d => `S${d}`);
+    },
+    update => {
+      update.attr("transform", d => `translate(${(d - 1) * (cellWidth + cellGap) + 40}, 20)`);
+      update.select("text").text(d => `S${d}`).style("font-size", "22px");
+    },
+    exit => exit.remove()
+  );
 
   /* ====== Episode labels ====== */
   const episodeLabels = svg.selectAll(".episode-label")
@@ -151,79 +149,78 @@ function render() {
     exit => exit.remove()
   );
 
- /* ====== Cells ====== */
-const grid = svg.selectAll(".cell")
-  .data(data, d => `${d.season}-${d.episode}`);
+  /* ====== Cells ====== */
+  const grid = svg.selectAll(".cell")
+    .data(data, d => `${d.season}-${d.episode}`);
 
-grid.join(
-  enter => {
-    const g = enter.append("g").attr("class", "cell")
-      .attr("transform", d =>
-        `translate(${(d.season - 1) * (cellWidth + cellGap) + 40},
-                   ${(d.episode - 1) * (cellHeight + cellGap) + 50})`
-      );
-
-    g.append("rect")
-      .attr("width", cellWidth)
-      .attr("height", cellHeight)
-      .attr("rx", 6)
-      .attr("fill", d => d.rating === null ? "#ACACAC" : ratingColor(d.rating))
-      .style("cursor", "pointer")
-      .on("click", async (e, d) => {
-        const input = await openModal(
-          `Enter rating for Season ${d.season}, Episode ${d.episode}:`,
-          true,
-          d.rating !== null ? d.rating.toString() : ""
+  grid.join(
+    enter => {
+      const g = enter.append("g").attr("class", "cell")
+        .attr("transform", d =>
+          `translate(${(d.season - 1) * (cellWidth + cellGap) + 40},
+                     ${(d.episode - 1) * (cellHeight + cellGap) + 50})`
         );
 
-        if (input !== null) {
-          let n = parseFloat(input);
-          if (isNaN(n) || n <= 0) {
-            alert("Invalid rating! Must be greater than 0.");
+      g.append("rect")
+        .attr("width", cellWidth)
+        .attr("height", cellHeight)
+        .attr("rx", 6)
+        .attr("fill", d => d.rating === null ? "#ACACAC" : ratingColor(d.rating))
+        .style("cursor", "pointer")
+        .on("click", async (e, d) => {
+          const value = await openModal(`Enter rating for Season ${d.season}, Episode ${d.episode}:`);
+          if (value === null) return;
+
+          let n = parseFloat(value);
+
+          if (isNaN(n) || n < 0 || n > 100) {
+            alert("Invalid rating! Must be between 0 and 100.");
             return;
           }
-          if (n > 10) n /= 10; // convert 1–100 → 0.1–10.0
+
+          if (n > 10) n /= 10;
+
           d.rating = Math.round(n * 10) / 10;
           saveData();
           render();
-        }
-      })
-      .on("mouseover", (e, d) => {
-        tooltip.style("opacity", 1)
-          .html(`Season ${d.season}, Episode ${d.episode}<br>Rating: ${d.rating === null ? "?" : d.rating}`)
-          .style("left", e.pageX + 10 + "px")
-          .style("top", e.pageY + 10 + "px");
-      })
-      .on("mousemove", (e) => {
-        tooltip.style("left", e.pageX + 10 + "px")
-          .style("top", e.pageY + 10 + "px");
-      })
-      .on("mouseout", () => tooltip.style("opacity", 0));
+        })
+        .on("mouseover", (e, d) => {
+          tooltip.style("opacity", 1)
+            .html(`Season ${d.season}, Episode ${d.episode}<br>Rating: ${d.rating === null ? "?" : d.rating}`)
+            .style("left", e.pageX + 10 + "px")
+            .style("top", e.pageY + 10 + "px");
+        })
+        .on("mousemove", (e) => {
+          tooltip.style("left", e.pageX + 10 + "px")
+            .style("top", e.pageY + 10 + "px");
+        })
+        .on("mouseout", () => tooltip.style("opacity", 0));
 
-    g.append("text")
-      .attr("x", cellWidth / 2)
-      .attr("y", cellHeight / 2)
-      .attr("text-anchor", "middle")
-      .attr("dominant-baseline", "central")
-      .attr("class", d => d.rating === null ? "rating-unrated" : ratingTextClass(d.rating))
-      .style("font-size", "22px")
-      .text(d => d.rating === null ? "?" : d.rating.toFixed(1));
-  },
-  update => {
-    update.attr("transform", d =>
-      `translate(${(d.season - 1) * (cellWidth + cellGap) + 40},
-                 ${(d.episode - 1) * (cellHeight + cellGap) + 50})`
-    );
-    update.select("rect").attr("fill", d => d.rating === null ? "#ACACAC" : ratingColor(d.rating));
-    update.select("text")
-      .attr("class", d => d.rating === null ? "rating-unrated" : ratingTextClass(d.rating))
-      .style("font-size", "22px")
-      .text(d => d.rating === null ? "?" : d.rating.toFixed(1));
-  },
-  exit => exit.remove()
-);
-
+      g.append("text")
+        .attr("x", cellWidth / 2)
+        .attr("y", cellHeight / 2)
+        .attr("text-anchor", "middle")
+        .attr("dominant-baseline", "central")
+        .attr("class", d => d.rating === null ? "rating-unrated" : ratingTextClass(d.rating))
+        .style("font-size", "22px")
+        .text(d => d.rating === null ? "?" : d.rating.toFixed(1));
+    },
+    update => {
+      update.attr("transform", d =>
+        `translate(${(d.season - 1) * (cellWidth + cellGap) + 40},
+                   ${(d.episode - 1) * (cellHeight + cellGap) + 50})`
+      );
+      update.select("rect").attr("fill", d => d.rating === null ? "#ACACAC" : ratingColor(d.rating));
+      update.select("text")
+        .attr("class", d => d.rating === null ? "rating-unrated" : ratingTextClass(d.rating))
+        .style("font-size", "22px")
+        .text(d => d.rating === null ? "?" : d.rating.toFixed(1));
+    },
+    exit => exit.remove()
+  );
 }
+
+
 
 /* =========================
    CONTROLS
@@ -271,30 +268,6 @@ d3.select("#clearData").on("click", async () => {
    SAVE AS IMAGE
 ========================= */
 d3.select("#saveImage").on("click", () => {
-  const unrated = data.some(d => d.rating === null);
-
-  if (unrated) {
-    // Show modal confirmation if there are unrated episodes
-    openModal(
-      "You have unrated episodes. Are you sure you want to save the image?",
-      false, // no input field
-      "",
-      [
-        { text: "Cancel", action: () => closeModal() },
-        { text: "Save Anyway", action: () => {
-            closeModal(true);
-            saveImage(); // call the actual save function below
-          }
-        }
-      ]
-    );
-  } else {
-    saveImage();
-  }
-});
-
-// Helper function for actual saving logic (your original save code)
-function saveImage() {
   const chartElement = document.getElementById("chartContainer");
   const seasons = d3.max(data, d => d.season);
   const episodes = d3.max(data, d => d.episode);
@@ -338,8 +311,7 @@ function saveImage() {
     pngLink.href = canvas.toDataURL("image/png");
     pngLink.click();
   });
-}
-
+});
 
 /* =========================
    START SCREEN
